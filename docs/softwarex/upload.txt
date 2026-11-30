@@ -95,7 +95,7 @@ MANUSCRIPT FACTS
 Pages: 26
 Figures: 5 (processing chain; Sentinel-1 sensitivity; web application screenshot; national results; per-asset uncertainty)
 Tables: 5 (datasets; pipeline stages; outputs; held-out skill by region; published Bangladesh studies), plus the code metadata table
-Main text: about 3,980 words (limit 4,000; texcount, text only, excluding abstract, metadata, references, captions and tables)
+Main text: about 3,960 words (limit 4,000; texcount, text only, excluding abstract, metadata, references, captions and tables)
 Template: SoftwareX elsarticle template v4 (Nov 2023), 9-row metadata table kept for the reproducible-capsule row
 
 
