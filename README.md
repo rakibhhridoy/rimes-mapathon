@@ -396,6 +396,17 @@ observed flooding. Results land in `data/output/validation_metrics.json`.
     record length to model skill.
   - `refresh-pvalues`: recomputes stored p-values with the corrected resampled
     t-test (Nadeau and Bengio 2003).
+- **Checks on the model's own choices (v3.2).** Both reuse the benchmark's
+  block assignments.
+  - `s1-sensitivity --map`: re-maps every flood event in Earth Engine with VV
+    water thresholds of -15 to -18 dB and backscatter drops of 2 to 4 dB, and
+    with VH, rebuilds the labels and refits the default model. Reports the
+    share of assets relabelled, the rank correlation of held-out scores with
+    the published model and the AUC against the published labels
+    (`s1_sensitivity.json`; maps in `<output>/s1_sensitivity/`).
+  - `tuning-check`: tunes gradient boosting (54 settings) and the random
+    forest (9) on the calibration blocks only and scores the chosen setting
+    beside the fixed one on the test blocks (`tuning_check.json`).
 - **Validation** — whole 10 km blocks are held out (`graph.block_size_m`), split
   between calibration and test. Neighbouring assets share terrain, so a random
   node split measures memorisation rather than skill. Metrics land in

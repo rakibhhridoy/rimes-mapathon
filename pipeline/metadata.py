@@ -10,6 +10,8 @@ from pathlib import Path
 
 import numpy as np
 
+from pipeline import __version__
+
 logger = logging.getLogger(__name__)
 
 
@@ -76,7 +78,7 @@ def compute_confidence_metadata(cfg: dict, output_dir: str,
     processed_dir = Path(processed_dir)
     metadata = {
         "generated_at": datetime.now(timezone.utc).isoformat(),
-        "pipeline_version": "1.1.0",
+        "pipeline_version": __version__,
     }
 
     # --- Kriging variance ---

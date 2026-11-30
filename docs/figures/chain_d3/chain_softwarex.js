@@ -75,7 +75,7 @@ function drawChainSX(svg, d3, n) {
   const xL = L, xR = L + colW + colGap;
 
   // ===================== INPUT DATA =====================
-  const dTop = 12, dH = 56, dGap = 8;
+  const dTop = 12, dH = 52, dGap = 6;
   const bold = s => [s, { weight: "700" }];
   const dataL = [
     [bold("Sentinel-1 synthetic aperture radar"), `C-band GRD, IW mode · ${n.events} flood events`],
@@ -95,11 +95,11 @@ function drawChainSX(svg, d3, n) {
   stage(dTop, dBot, "Input data");
 
   // ===================== S1 MAPPING | PREPROCESSING =====================
-  const pTop = dBot + 34, stepH = 46, stepGap = 12, pHead = 40;
+  const pTop = dBot + 30, stepH = 44, stepGap = 9, pHead = 40;
   const pBot = pTop + pHead + 5 * stepH + 4 * stepGap + 14;
   stage(pTop, pBot, "Processing");
   // SRTM also feeds the terrain derivatives: route under the data rows.
-  const busY = dBot + 17;
+  const busY = dBot + 15;
   down(xL + colW / 2, dBot, pTop);
   down(xR + colW / 2, dBot, pTop);
   line([{ x: xL + colW - 40, y: dBot }, { x: xL + colW - 40, y: busY },
@@ -133,18 +133,18 @@ function drawChainSX(svg, d3, n) {
   });
 
   // ===================== FEATURES =====================
-  const fTop = pBot + 30, fH = 132, midX = (L + R) / 2;
+  const fTop = pBot + 24, fH = 122, midX = (L + R) / 2;
   stage(fTop, fTop + fH, "Features");
   down(xL + colW / 2, pBot, fTop);
   down(xR + colW / 2, pBot, fTop);
   rrect(L, fTop, R - L, fH, "#FAFBFC", { r: 12, stroke: C.panelStroke });
-  const chipY = fTop + 16, chipH = 34;
+  const chipY = fTop + 14, chipH = 34;
   const groups = [
-    { toks: ["y"], w: 34, fill: C.label, tcol: "#fff", cap: "label" },
-    { toks: ["elev", "slope", "TWI", "HAND", "flow"], w: 54, fill: C.terrain, cap: "topographic" },
-    { toks: ["pop"], w: 50, fill: C.demo, cap: "demographic" },
-    { toks: ["hospital", "school", "shelter", "road", "channel"], w: 72, fill: C.access, cap: "accessibility" },
-    { toks: ["type"], w: 52, fill: C.type, cap: "asset" },
+    { toks: ["y"], w: 34, fill: C.label, tcol: "#fff", cap: "Label" },
+    { toks: ["elev", "slope", "TWI", "HAND", "flow"], w: 54, fill: C.terrain, cap: "Topographic" },
+    { toks: ["pop"], w: 50, fill: C.demo, cap: "Demographic" },
+    { toks: ["hospital", "school", "shelter", "road", "channel"], w: 72, fill: C.access, cap: "Accessibility" },
+    { toks: ["type"], w: 52, fill: C.type, cap: "Asset" },
   ];
   const gIn = 4, gSep = 22;
   const gw = g => g.toks.length * g.w + (g.toks.length - 1) * gIn;
@@ -159,14 +159,14 @@ function drawChainSX(svg, d3, n) {
     text((start + x - gIn) / 2, chipY + chipH + 17, g.cap, { size: 16, weight: "700", fill: C.muted });
     x += gSep - gIn;
   });
-  text(midX, fTop + fH - 26,
+  text(midX, fTop + fH - 24,
     ["y = 1 where the asset's cell was flooded in at least m of the mapped events",
      "(m = 2 in the four riverine and haor regions, 1 elsewhere); twelve features per asset"],
-    { size: 16.5, fill: C.muted });
+    { size: 17, fill: C.muted });
 
   // ===================== MODEL + ACCURACY =====================
-  const bkY = fTop + fH + 30, bkH = 34;
-  const mTop = bkY + bkH + 26, mBot = mTop + 300;
+  const bkY = fTop + fH + 24, bkH = 34;
+  const mTop = bkY + bkH + 22, mBot = mTop + 280;
   stage(bkY, mBot, "Training and assessment");
   down(midX, fTop + fH, bkY);
   const tw = (R - L) * n.train_pct / 100, rw = (R - L - tw) / 2;
@@ -184,28 +184,28 @@ function drawChainSX(svg, d3, n) {
   rrect(L, mTop, mW, mBot - mTop, C.panel, { r: 12, stroke: C.panelStroke });
   panelTitle(L, mTop, "Model training");
   const mx = L + 16, mw = mW - 32, mcx = L + mW / 2;
-  box(mx, mTop + 42, mw, 74, C.model,
+  box(mx, mTop + 40, mw, 76, C.model,
     [bold("Gradient-boosted decision trees"),
-     ["scikit-learn HistGradientBoostingClassifier", { size: 16.5 }],
-     [`${n.boost_iterations} iterations · learning rate ${n.boost_lr} · class-weighted`, { size: 16.5 }]],
+     ["scikit-learn HistGradientBoostingClassifier", { size: 17 }],
+     [`${n.boost_iterations} iterations · learning rate ${n.boost_lr} · class-weighted`, { size: 17 }]],
     { size: 17 });
-  box(mx, mTop + 136, mw, 56, C.calib,
+  box(mx, mTop + 130, mw, 54, C.calib,
     [bold("Isotonic calibration on calibration blocks"), "→ flood probability for every asset"],
     { size: 17 });
-  down(mcx, mTop + 116, mTop + 136);
-  box(mx, mTop + 212, mw, 72, "#FFFFFF",
+  down(mcx, mTop + 116, mTop + 130);
+  box(mx, mTop + 198, mw, 70, "#FFFFFF",
     ["Compared on the same blocks: random forest, logistic", "regression, GraphSAGE graph network. Terrain hazard",
      "model: logistic regression on 30 m cells \u2192 H"],
-    { size: 16.5, stroke: C.panelStroke, dash: true, fill: C.muted });
-  down(mcx - 150, bkY + bkH, mTop + 42);
+    { size: 17, stroke: C.panelStroke, dash: true, fill: C.muted });
+  down(mcx - 150, bkY + bkH, mTop + 40);
 
   rrect(aL, mTop, aW, mBot - mTop, C.acc, { r: 12, stroke: C.arrow, dash: true });
   panelTitle(aL, mTop, "Accuracy assessment");
-  text(aL + aW / 2, mTop + 170,
+  text(aL + aW / 2, mTop + 156,
     [["on held-out test blocks", { weight: "700" }],
-     "AUC, AP lift, precision,", "recall, F1, Brier score", " ",
+     "AUC, AP lift, precision,", "recall, F1, Brier score",
      ["repeated over 20 block", { weight: "700" }], ["assignments; mean ± SD,", { weight: "700" }],
-     ["corrected resampled t-test", { weight: "700" }], " ",
+     ["corrected resampled t-test", { weight: "700" }],
      "baselines: wetness index alone;", "terrain-threshold labels;",
      "earlier floods → latest year"],
     { size: 17 });
@@ -214,7 +214,7 @@ function drawChainSX(svg, d3, n) {
   line([{ x: mx + mw, y: mTop + 164 }, { x: aL, y: mTop + 164 }], { dash: true });
 
   // ===================== RISK =====================
-  const rTop = mBot + 30, rH = 60, rGap = 12, nS = 5;
+  const rTop = mBot + 24, rH = 56, rGap = 12, nS = 5;
   const rW = (R - L - (nS - 1) * rGap) / nS;
   stage(rTop, rTop + rH, "Risk");
   const rx = i => L + i * (rW + rGap);
@@ -227,7 +227,7 @@ function drawChainSX(svg, d3, n) {
   for (const i of [1, 2, 3]) line([{ x: rx(i) + rW, y: rTop + rH / 2 }, { x: rx(i + 1), y: rTop + rH / 2 }]);
 
   // ===================== OUTPUTS =====================
-  const oTop = rTop + rH + 36, oH = 66, oGap = 14;
+  const oTop = rTop + rH + 32, oH = 62, oGap = 14;
   stage(oTop, oTop + oH, "Outputs");
   const oW = (R - L - 3 * oGap) / 4, ox = i => L + i * (oW + oGap);
   const outs = [
@@ -237,7 +237,7 @@ function drawChainSX(svg, d3, n) {
     [bold("Dashboard and report"), "web map \u00b7 PDF"],
   ];
   outs.forEach((o, i) => box(ox(i), oTop, oW, oH, C.out, o, { size: 17, fill: "#FFFFFF" }));
-  const obus = oTop - 18;
+  const obus = oTop - 16;
   for (const i of [0, 4]) line([{ x: rx(i) + rW / 2, y: rTop + rH }, { x: rx(i) + rW / 2, y: obus }], { head: false });
   line([{ x: rx(0) + rW / 2, y: obus }, { x: rx(4) + rW / 2, y: obus }], { head: false });
   outs.forEach((_, i) => down(ox(i) + oW / 2, obus, oTop));

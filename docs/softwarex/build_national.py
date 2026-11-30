@@ -119,6 +119,7 @@ def threshold_fields(out: Path) -> dict:
             "f1": s["gradient_boosting"]["f1"]["mean"], "f1_sd": s["gradient_boosting"]["f1"]["sd"],
             "twi_auc": s["twi_only"]["auc_roc"]["mean"], "twi_f1": s["twi_only"]["f1"]["mean"],
             "rf_auc": s["random_forest"]["auc_roc"]["mean"],
+            "lr_auc": s["logistic_regression"]["auc_roc"]["mean"],
         }
     path = out / "prediction_spread.json"
     if path.exists():
@@ -384,12 +385,12 @@ def write_table(rows: list[dict]) -> None:
 
     lines = [
         "% Written by docs/softwarex/build_national.py from the pipeline outputs; do not edit.",
-        "\\begin{tabular}{@{}lrcccccccrr@{}}",
+        "\\begin{tabular}{@{}lrccccccccrr@{}}",
         "\\toprule",
-        " & & \\multicolumn{4}{c}{Default model (gradient boosting)} & RF & "
+        " & & \\multicolumn{4}{c}{Default model (gradient boosting)} & RF & LR & "
         "\\multicolumn{2}{c}{Wetness index} & \\multicolumn{2}{c}{$\\Delta$AUC when added} \\\\",
-        "\\cmidrule(lr){3-6}\\cmidrule(lr){7-7}\\cmidrule(lr){8-9}\\cmidrule(l){10-11}",
-        "Region & Floods (\\%) & AUC & Precision & Recall & F1 & AUC & AUC & F1 & "
+        "\\cmidrule(lr){3-6}\\cmidrule(lr){7-7}\\cmidrule(lr){8-8}\\cmidrule(lr){9-10}\\cmidrule(l){11-12}",
+        "Region & Floods (\\%) & AUC & Precision & Recall & F1 & AUC & AUC & AUC & F1 & "
         "Covariates & Coordinates \\\\",
         "\\midrule",
     ]
@@ -397,7 +398,7 @@ def write_table(rows: list[dict]) -> None:
         lines.append(
             f"{i} {r['name']} & {100 * r['share']:.1f} & {f(r['auc'])} $\\pm$ {f(r['sd'])} & "
             f"{f(r['precision'])} & {f(r['recall'])} & {f(r['f1'])} $\\pm$ {f(r['f1_sd'])} & "
-            f"{f(r['rf_auc'])} & {f(r['twi_auc'])} & {f(r['twi_f1'])} & "
+            f"{f(r['rf_auc'])} & {f(r['lr_auc'])} & {f(r['twi_auc'])} & {f(r['twi_f1'])} & "
             f"{signed(r.get('cov_gain'))} & {signed(r.get('xy_gain'))} \\\\")
     lines += ["\\bottomrule", "\\end{tabular}"]
     TABLE.write_text("\n".join(lines) + "\n")
@@ -539,6 +540,15 @@ def main() -> None:
             f"\\newcommand{{\\NatRFLeadMax}}{{{max(rf_lead):.3f}}}",
             f"\\newcommand{{\\NatRFAhead}}{{{sum(d > 0 for d in rf_lead)}}}",
             f"\\newcommand{{\\NatRFWithinSD}}{{{sum(abs(d) < r['sd'] for d, r in zip(rf_lead, rows))}}}",
+        ]
+        # Logistic regression: regions where it scores above the default.
+        lr_ahead = [(r["lr_auc"] - r["auc"], r) for r in rows if r["lr_auc"] > r["auc"]]
+        top_lr = max(lr_ahead, key=lambda t: t[0]) if lr_ahead else (0.0, {"name": "--"})
+        lines += [
+            f"\\newcommand{{\\NatLRAhead}}{{{len(lr_ahead)}}}",
+            f"\\newcommand{{\\NatLRAheadWithinSD}}{{{sum(d < r['sd'] for d, r in lr_ahead)}}}",
+            f"\\newcommand{{\\NatLRLeadMax}}{{{top_lr[0]:.3f}}}",
+            f"\\newcommand{{\\NatLRTopRegion}}{{{top_lr[1]['name']}}}",
         ]
     if all("xy_gain" in r for r in rows):
         lines += [
