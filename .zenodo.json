@@ -1,8 +1,8 @@
 {
-  "title": "Fermium Hazard Mapper v3.1",
+  "title": "Fermium Hazard Mapper v3.2",
   "upload_type": "software",
   "version": "3.2.0",
-  "description": "<p>An open Python pipeline and web application that trains flood susceptibility models on flood extents mapped from Sentinel-1 radar, scores every model on whole areas held out from training, and publishes asset-level and administrative-level flood and landslide risk for Bangladesh. Version 3.1 adds held-out tests of precision, recall and F1, optional vegetation, soil and rainfall covariates, and the spread of each asset's held-out score. It runs a national partition of eight flood regions over all 61 lowland districts plus the Chittagong Hill Tracts landslide region, and serves it through a FastAPI and MapLibre web application at https://fermium.systems/hazmapper.</p>",
+  "description": "<p>An open Python pipeline and web application that trains flood susceptibility models on flood extents mapped from Sentinel-1 radar, scores every model on whole areas held out from training, and publishes asset-level and administrative-level flood and landslide risk for Bangladesh. Version 3.2 adds a sensitivity check of the Sentinel-1 change detection over water thresholds, backscatter drops and polarisation, and a check of hyperparameter tuning on calibration blocks against the fixed model settings, beside the held-out precision, recall and F1, optional covariates and per-asset spread added in version 3.1. It runs a national partition of eight flood regions over all 61 lowland districts plus the Chittagong Hill Tracts landslide region, and serves it through a FastAPI and MapLibre web application at https://fermium.systems/hazmapper.</p>",
   "creators": [
     {
       "name": "Hasan, Md Rakib",
@@ -11,9 +11,24 @@
     }
   ],
   "license": "MIT",
-  "keywords": ["flood susceptibility", "landslide susceptibility", "Sentinel-1", "spatial cross-validation", "risk mapping", "Bangladesh"],
+  "keywords": [
+    "flood susceptibility",
+    "landslide susceptibility",
+    "Sentinel-1",
+    "spatial cross-validation",
+    "risk mapping",
+    "Bangladesh"
+  ],
   "related_identifiers": [
-    {"identifier": "10.5281/zenodo.23108572", "relation": "references", "resource_type": "dataset"},
-    {"identifier": "https://fermium.systems/hazmapper", "relation": "isDocumentedBy", "resource_type": "other"}
+    {
+      "identifier": "10.5281/zenodo.23108572",
+      "relation": "references",
+      "resource_type": "dataset"
+    },
+    {
+      "identifier": "https://fermium.systems/hazmapper",
+      "relation": "isDocumentedBy",
+      "resource_type": "other"
+    }
   ]
 }
