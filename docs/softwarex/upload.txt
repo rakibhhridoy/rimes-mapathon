@@ -46,7 +46,7 @@ flood susceptibility; Sentinel-1; spatial cross-validation; machine learning; ri
 
 CODE METADATA
 -------------
-C1  Current code version: v3.1
+C1  Current code version: v3.2
 C2  Permanent link to code/repository used for this code version: https://github.com/rakibhhridoy/rimes-mapathon
 C3  Permanent link to reproducible capsule: Archived release: https://doi.org/10.5281/zenodo.24673945
 C4  Legal code license: MIT
@@ -92,10 +92,10 @@ The authors thank the Regional Integrated Multi-Hazard Early Warning System for 
 
 MANUSCRIPT FACTS
 ----------------
-Pages: 22
-Figures: 4 (processing chain; web application screenshot; national results; per-asset uncertainty)
-Tables: 3 (pipeline stages; held-out skill by region; published Bangladesh studies), plus the code metadata table
-Main text: about 3,830 words (limit 4,000; texcount, text only, excluding abstract, metadata, references, captions and tables)
+Pages: 26
+Figures: 5 (processing chain; Sentinel-1 sensitivity; web application screenshot; national results; per-asset uncertainty)
+Tables: 5 (datasets; pipeline stages; outputs; held-out skill by region; published Bangladesh studies), plus the code metadata table
+Main text: about 3,970 words (limit 4,000; texcount, text only, excluding abstract, metadata, references, captions and tables)
 Template: SoftwareX elsarticle template v4 (Nov 2023), 9-row metadata table kept for the reproducible-capsule row
 
 
