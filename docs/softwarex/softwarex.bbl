@@ -1,4 +1,4 @@
-\begin{thebibliography}{28}
+\begin{thebibliography}{39}
 \expandafter\ifx\csname natexlab\endcsname\relax\def\natexlab#1{#1}\fi
 \providecommand{\url}[1]{\texttt{#1}}
 \providecommand{\href}[2]{#2}
@@ -201,13 +201,42 @@
   United Nations Satellite Centre (UNOSAT),
   \url{https://unosat-geodrr.cern.ch/apps/BGD/hazard-risk/}},
   \bibinfo{year}{2026}. \bibinfo{note}{Accessed 2 October 2026}.
-%Type = Misc
-\bibitem[{{UN-SPIDER}(2019)}]{unspider}
-\bibinfo{author}{{UN-SPIDER}}, \bibinfo{title}{{Recommended Practice: Flood
-  Mapping and Damage Assessment Using Sentinel-1 SAR Data in Google Earth
-  Engine}},
-  \bibinfo{howpublished}{\url{https://un-spider.org/advisory-support/recommended-practices/recommended-practice-google-earth-engine-flood-mapping}},
-  \bibinfo{year}{2019}.
+%Type = Article
+\bibitem[{Torres et~al.(2012)Torres, Snoeij, Geudtner, Bibby, Davidson, Attema,
+  Potin, Rommen, Floury, Brown, Traver, Deghaye, Duesmann, Rosich, Miranda,
+  Bruno, L'Abbate, Croci, Pietropaolo, Huchler, and Rostan}]{torres2012}
+\bibinfo{author}{R.~Torres}, \bibinfo{author}{P.~Snoeij},
+  \bibinfo{author}{D.~Geudtner}, \bibinfo{author}{D.~Bibby},
+  \bibinfo{author}{M.~Davidson}, \bibinfo{author}{E.~Attema},
+  \bibinfo{author}{P.~Potin}, \bibinfo{author}{B.~Rommen},
+  \bibinfo{author}{N.~Floury}, \bibinfo{author}{M.~Brown},
+  \bibinfo{author}{I.~N. Traver}, \bibinfo{author}{P.~Deghaye},
+  \bibinfo{author}{B.~Duesmann}, \bibinfo{author}{B.~Rosich},
+  \bibinfo{author}{N.~Miranda}, \bibinfo{author}{C.~Bruno},
+  \bibinfo{author}{M.~L'Abbate}, \bibinfo{author}{R.~Croci},
+  \bibinfo{author}{A.~Pietropaolo}, \bibinfo{author}{M.~Huchler},
+  \bibinfo{author}{F.~Rostan},
+\newblock \bibinfo{title}{{GMES} {S}entinel-1 mission},
+\newblock \bibinfo{journal}{Remote Sensing of Environment}
+  \bibinfo{volume}{120} (\bibinfo{year}{2012}) \bibinfo{pages}{9--24}.
+  \DOIprefix\doi{10.1016/j.rse.2011.05.028}.
+%Type = Article
+\bibitem[{Farr et~al.(2007)Farr, Rosen, Caro, Crippen, Duren, Hensley, Kobrick,
+  Paller, Rodriguez, Roth, Seal, Shaffer, Shimada, Umland, Werner, Oskin,
+  Burbank, and Alsdorf}]{farr2007}
+\bibinfo{author}{T.~G. Farr}, \bibinfo{author}{P.~A. Rosen},
+  \bibinfo{author}{E.~Caro}, \bibinfo{author}{R.~Crippen},
+  \bibinfo{author}{R.~Duren}, \bibinfo{author}{S.~Hensley},
+  \bibinfo{author}{M.~Kobrick}, \bibinfo{author}{M.~Paller},
+  \bibinfo{author}{E.~Rodriguez}, \bibinfo{author}{L.~Roth},
+  \bibinfo{author}{D.~Seal}, \bibinfo{author}{S.~Shaffer},
+  \bibinfo{author}{J.~Shimada}, \bibinfo{author}{J.~Umland},
+  \bibinfo{author}{M.~Werner}, \bibinfo{author}{M.~Oskin},
+  \bibinfo{author}{D.~Burbank}, \bibinfo{author}{D.~Alsdorf},
+\newblock \bibinfo{title}{The {S}huttle {R}adar {T}opography {M}ission},
+\newblock \bibinfo{journal}{Reviews of Geophysics} \bibinfo{volume}{45}
+  (\bibinfo{year}{2007}) \bibinfo{pages}{RG2004}.
+  \DOIprefix\doi{10.1029/2005RG000183}.
 %Type = Article
 \bibitem[{Pekel et~al.(2016)Pekel, Cottam, Gorelick, and Belward}]{pekel2016}
 \bibinfo{author}{J.-F. Pekel}, \bibinfo{author}{A.~Cottam},
@@ -217,6 +246,100 @@
 \newblock \bibinfo{journal}{Nature} \bibinfo{volume}{540}
   (\bibinfo{year}{2016}) \bibinfo{pages}{418--422}.
   \DOIprefix\doi{10.1038/nature20584}.
+%Type = Article
+\bibitem[{Tatem(2017)}]{tatem2017}
+\bibinfo{author}{A.~J. Tatem},
+\newblock \bibinfo{title}{{WorldPop}, open data for spatial demography},
+\newblock \bibinfo{journal}{Scientific Data} \bibinfo{volume}{4}
+  (\bibinfo{year}{2017}) \bibinfo{pages}{170004}.
+  \DOIprefix\doi{10.1038/sdata.2017.4}.
+%Type = Article
+\bibitem[{Runfola et~al.(2020)Runfola, Anderson, Baier, Crittenden, Dowker,
+  Fuhrig, Goodman, Grimsley, Layko, Melville, Mulder, Oberman, Panganiban,
+  Peck, Seitz, Shea, Slevin, Youngerman, and Hobbs}]{runfola2020}
+\bibinfo{author}{D.~Runfola}, \bibinfo{author}{A.~Anderson},
+  \bibinfo{author}{H.~Baier}, \bibinfo{author}{M.~Crittenden},
+  \bibinfo{author}{E.~Dowker}, \bibinfo{author}{S.~Fuhrig},
+  \bibinfo{author}{S.~Goodman}, \bibinfo{author}{G.~Grimsley},
+  \bibinfo{author}{R.~Layko}, \bibinfo{author}{G.~Melville},
+  \bibinfo{author}{M.~Mulder}, \bibinfo{author}{R.~Oberman},
+  \bibinfo{author}{J.~Panganiban}, \bibinfo{author}{A.~Peck},
+  \bibinfo{author}{L.~Seitz}, \bibinfo{author}{S.~Shea},
+  \bibinfo{author}{H.~Slevin}, \bibinfo{author}{R.~Youngerman},
+  \bibinfo{author}{L.~Hobbs},
+\newblock \bibinfo{title}{{geoBoundaries}: A global database of political
+  administrative boundaries},
+\newblock \bibinfo{journal}{PLOS ONE} \bibinfo{volume}{15}
+  (\bibinfo{year}{2020}) \bibinfo{pages}{e0231866}.
+  \DOIprefix\doi{10.1371/journal.pone.0231866}.
+%Type = Article
+\bibitem[{Tellman et~al.(2021)Tellman, Sullivan, Kuhn, Kettner, Doyle,
+  Brakenridge, Erickson, and Slayback}]{tellman2021}
+\bibinfo{author}{B.~Tellman}, \bibinfo{author}{J.~A. Sullivan},
+  \bibinfo{author}{C.~Kuhn}, \bibinfo{author}{A.~J. Kettner},
+  \bibinfo{author}{C.~S. Doyle}, \bibinfo{author}{G.~R. Brakenridge},
+  \bibinfo{author}{T.~A. Erickson}, \bibinfo{author}{D.~A. Slayback},
+\newblock \bibinfo{title}{{Satellite imaging reveals increased proportion of
+  population exposed to floods}},
+\newblock \bibinfo{journal}{Nature} \bibinfo{volume}{596}
+  (\bibinfo{year}{2021}) \bibinfo{pages}{80--86}.
+  \DOIprefix\doi{10.1038/s41586-021-03695-w}.
+%Type = Misc
+\bibitem[{Didan(2021)}]{didan2021}
+\bibinfo{author}{K.~Didan}, \bibinfo{title}{{MODIS/Terra} vegetation indices
+  16-day {L3} global 250m {SIN} grid {V061}}, \bibinfo{year}{2021}.
+  \DOIprefix\doi{10.5067/MODIS/MOD13Q1.061}.
+%Type = Article
+\bibitem[{Poggio et~al.(2021)Poggio, de~Sousa, Batjes, Heuvelink, Kempen,
+  Ribeiro, and Rossiter}]{poggio2021}
+\bibinfo{author}{L.~Poggio}, \bibinfo{author}{L.~M. de~Sousa},
+  \bibinfo{author}{N.~H. Batjes}, \bibinfo{author}{G.~B.~M. Heuvelink},
+  \bibinfo{author}{B.~Kempen}, \bibinfo{author}{E.~Ribeiro},
+  \bibinfo{author}{D.~Rossiter},
+\newblock \bibinfo{title}{{SoilGrids} 2.0: producing soil information for the
+  globe with quantified spatial uncertainty},
+\newblock \bibinfo{journal}{SOIL} \bibinfo{volume}{7} (\bibinfo{year}{2021})
+  \bibinfo{pages}{217--240}. \DOIprefix\doi{10.5194/soil-7-217-2021}.
+%Type = Article
+\bibitem[{Funk et~al.(2015)Funk, Peterson, Landsfeld, Pedreros, Verdin, Shukla,
+  Husak, Rowland, Harrison, Hoell, and Michaelsen}]{funk2015}
+\bibinfo{author}{C.~Funk}, \bibinfo{author}{P.~Peterson},
+  \bibinfo{author}{M.~Landsfeld}, \bibinfo{author}{D.~Pedreros},
+  \bibinfo{author}{J.~Verdin}, \bibinfo{author}{S.~Shukla},
+  \bibinfo{author}{G.~Husak}, \bibinfo{author}{J.~Rowland},
+  \bibinfo{author}{L.~Harrison}, \bibinfo{author}{A.~Hoell},
+  \bibinfo{author}{J.~Michaelsen},
+\newblock \bibinfo{title}{The climate hazards infrared precipitation with
+  stations---a new environmental record for monitoring extremes},
+\newblock \bibinfo{journal}{Scientific Data} \bibinfo{volume}{2}
+  (\bibinfo{year}{2015}) \bibinfo{pages}{150066}.
+  \DOIprefix\doi{10.1038/sdata.2015.66}.
+%Type = Article
+\bibitem[{Juang et~al.(2019)Juang, Stanley, and Kirschbaum}]{juang2019}
+\bibinfo{author}{C.~S. Juang}, \bibinfo{author}{T.~A. Stanley},
+  \bibinfo{author}{D.~B. Kirschbaum},
+\newblock \bibinfo{title}{{Using citizen science to expand the global map of
+  landslides: Introducing the Cooperative Open Online Landslide Repository
+  (COOLR)}},
+\newblock \bibinfo{journal}{PLOS ONE} \bibinfo{volume}{14}
+  (\bibinfo{year}{2019}) \bibinfo{pages}{e0218657}.
+  \DOIprefix\doi{10.1371/journal.pone.0218657}.
+%Type = Misc
+\bibitem[{{UN-SPIDER}(2019)}]{unspider}
+\bibinfo{author}{{UN-SPIDER}}, \bibinfo{title}{{Recommended Practice: Flood
+  Mapping and Damage Assessment Using Sentinel-1 SAR Data in Google Earth
+  Engine}},
+  \bibinfo{howpublished}{\url{https://un-spider.org/advisory-support/recommended-practices/recommended-practice-google-earth-engine-flood-mapping}},
+  \bibinfo{year}{2019}.
+%Type = Article
+\bibitem[{Clement et~al.(2018)Clement, Kilsby, and Moore}]{clement2018}
+\bibinfo{author}{M.~A. Clement}, \bibinfo{author}{C.~G. Kilsby},
+  \bibinfo{author}{P.~Moore},
+\newblock \bibinfo{title}{Multi-temporal synthetic aperture radar flood mapping
+  using change detection},
+\newblock \bibinfo{journal}{Journal of Flood Risk Management}
+  \bibinfo{volume}{11} (\bibinfo{year}{2018}) \bibinfo{pages}{152--168}.
+  \DOIprefix\doi{10.1111/jfr3.12303}.
 %Type = Misc
 \bibitem[{Hamilton et~al.(2017)Hamilton, Ying, and Leskovec}]{hamilton2017}
 \bibinfo{author}{W.~L. Hamilton}, \bibinfo{author}{R.~Ying},
@@ -233,6 +356,34 @@
   international conference on Knowledge discovery and data mining},
   \bibinfo{year}{2002}, pp. \bibinfo{pages}{694--699}.
   \DOIprefix\doi{10.1145/775047.775151}.
+%Type = Article
+\bibitem[{Schratz et~al.(2019)Schratz, Muenchow, Iturritxa, Richter, and
+  Brenning}]{schratz2019}
+\bibinfo{author}{P.~Schratz}, \bibinfo{author}{J.~Muenchow},
+  \bibinfo{author}{E.~Iturritxa}, \bibinfo{author}{J.~Richter},
+  \bibinfo{author}{A.~Brenning},
+\newblock \bibinfo{title}{Hyperparameter tuning and performance assessment of
+  statistical and machine-learning algorithms using spatial data},
+\newblock \bibinfo{journal}{Ecological Modelling} \bibinfo{volume}{406}
+  (\bibinfo{year}{2019}) \bibinfo{pages}{109--120}.
+  \DOIprefix\doi{10.1016/j.ecolmodel.2019.06.002}.
+%Type = Article
+\bibitem[{Barbet-Massin et~al.(2012)Barbet-Massin, Jiguet, Albert, and
+  Thuiller}]{barbetmassin2012}
+\bibinfo{author}{M.~Barbet-Massin}, \bibinfo{author}{F.~Jiguet},
+  \bibinfo{author}{C.~H. Albert}, \bibinfo{author}{W.~Thuiller},
+\newblock \bibinfo{title}{{Selecting pseudo-absences for species distribution
+  models: how, where and how many?}},
+\newblock \bibinfo{journal}{Methods in Ecology and Evolution}
+  \bibinfo{volume}{3} (\bibinfo{year}{2012}) \bibinfo{pages}{327--338}.
+  \DOIprefix\doi{10.1111/j.2041-210x.2011.00172.x}.
+%Type = Article
+\bibitem[{Nadeau and Bengio(2003)}]{nadeau2003}
+\bibinfo{author}{C.~Nadeau}, \bibinfo{author}{Y.~Bengio},
+\newblock \bibinfo{title}{Inference for the generalization error},
+\newblock \bibinfo{journal}{Machine Learning} \bibinfo{volume}{52}
+  (\bibinfo{year}{2003}) \bibinfo{pages}{239--281}.
+  \DOIprefix\doi{10.1023/A:1024068626366}.
 %Type = Techreport
 \bibitem[{{European Commission Joint Research Centre}(2017)}]{inform2017}
 \bibinfo{author}{{European Commission Joint Research Centre}},
@@ -248,28 +399,6 @@
 \newblock \bibinfo{journal}{Geographical Analysis} \bibinfo{volume}{24}
   (\bibinfo{year}{1992}) \bibinfo{pages}{189--206}.
   \DOIprefix\doi{10.1111/j.1538-4632.1992.tb00261.x}.
-%Type = Article
-\bibitem[{Barbet-Massin et~al.(2012)Barbet-Massin, Jiguet, Albert, and
-  Thuiller}]{barbetmassin2012}
-\bibinfo{author}{M.~Barbet-Massin}, \bibinfo{author}{F.~Jiguet},
-  \bibinfo{author}{C.~H. Albert}, \bibinfo{author}{W.~Thuiller},
-\newblock \bibinfo{title}{{Selecting pseudo-absences for species distribution
-  models: how, where and how many?}},
-\newblock \bibinfo{journal}{Methods in Ecology and Evolution}
-  \bibinfo{volume}{3} (\bibinfo{year}{2012}) \bibinfo{pages}{327--338}.
-  \DOIprefix\doi{10.1111/j.2041-210x.2011.00172.x}.
-%Type = Article
-\bibitem[{Tellman et~al.(2021)Tellman, Sullivan, Kuhn, Kettner, Doyle,
-  Brakenridge, Erickson, and Slayback}]{tellman2021}
-\bibinfo{author}{B.~Tellman}, \bibinfo{author}{J.~A. Sullivan},
-  \bibinfo{author}{C.~Kuhn}, \bibinfo{author}{A.~J. Kettner},
-  \bibinfo{author}{C.~S. Doyle}, \bibinfo{author}{G.~R. Brakenridge},
-  \bibinfo{author}{T.~A. Erickson}, \bibinfo{author}{D.~A. Slayback},
-\newblock \bibinfo{title}{{Satellite imaging reveals increased proportion of
-  population exposed to floods}},
-\newblock \bibinfo{journal}{Nature} \bibinfo{volume}{596}
-  (\bibinfo{year}{2021}) \bibinfo{pages}{80--86}.
-  \DOIprefix\doi{10.1038/s41586-021-03695-w}.
 %Type = Misc
 \bibitem[{Hasan(2026)}]{hasan2026data}
 \bibinfo{author}{M.~R. Hasan}, \bibinfo{title}{Fermium hazard mapper: input

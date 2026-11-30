@@ -1,5 +1,29 @@
 # Changelog
 
+## v3.2.0 (2026-11-30)
+
+Two checks on choices the model rests on; the default model and the
+published flood maps are unchanged.
+
+**New checks** (each on the benchmark's block assignments)
+- `s1-sensitivity --map`: re-maps every configured flood event in Earth
+  Engine over VV water thresholds of -15 to -18 dB and backscatter drops of
+  2 to 4 dB, and over VH water thresholds of -20, -22 and -24 dB; rebuilds the
+  labels with the region's rule, refits the default model, and reports the
+  share of assets relabelled, agreement with the published flood cells (CSI),
+  the rank correlation of held-out scores and the AUC against the published
+  labels (`pipeline/s1_sensitivity.py`, output `s1_sensitivity.json`).
+- `tuning-check`: tunes gradient boosting (54 settings) and the random forest
+  (9 settings) on the calibration blocks only and scores the chosen setting
+  beside the fixed one on the test blocks (`pipeline/tuning.py`, output
+  `tuning_check.json`). No region gains significantly, so the fixed settings
+  stay.
+
+**Other**
+- Redrawn SoftwareX processing chart (`node render.mjs --softwarex`).
+- `build_national.py` writes the tuning and sensitivity macros and the
+  sensitivity figure.
+
 ## v3.1.0 (2026-11-08)
 
 More held-out validation and a reproduction demo; the default model is

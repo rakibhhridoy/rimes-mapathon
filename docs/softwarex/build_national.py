@@ -11,7 +11,12 @@ files, so rerunning a region and this script updates the table.
 
 The chain figure's national counts (docs/figures/chain_d3/counts_national.json)
 are written here too; render them with `node render.mjs --national` and
-`rsvg-convert -f pdf -o ../fig_chain_national.pdf chain_national.svg`.
+`rsvg-convert -f pdf -o ../fig_chain_national.pdf chain_national.svg`. The
+SoftwareX chart (Fig. 1) is drawn by `node render.mjs --softwarex` and
+`rsvg-convert -f pdf -o ../fig_chain_softwarex.pdf chain_softwarex.svg`.
+
+Where a region has run `tuning-check` and `s1-sensitivity`, the Tune* and Sens*
+macros and docs/figures/fig_s1_sensitivity.pdf are written as well.
 """
 
 import json
@@ -292,6 +297,45 @@ def sensitivity_macros(rows: list[dict]) -> list[str]:
             f"\\newcommand{{\\Sens{pol}OwnAUCMin}}{{{min(own):.3f}}}",
             f"\\newcommand{{\\Sens{pol}OwnAUCMax}}{{{max(own):.3f}}}",
         ]
+        p = collect(pol, "auc_published_labels_minus_reference", "p_value")
+        sig = [d for d, q in zip(delta, p) if q < 0.05]
+        lines += [
+            f"\\newcommand{{\\Sens{pol}Cases}}{{{len(delta)}}}",
+            f"\\newcommand{{\\Sens{pol}Significant}}{{{len(sig)}}}",
+            f"\\newcommand{{\\Sens{pol}SignificantLower}}{{{sum(d < 0 for d in sig)}}}",
+        ]
+    # VV settings within 1 dB of the default in both thresholds.
+    near = []
+    for r in rows:
+        for v in r["sens"].values():
+            var = v["variant"]
+            if (not v["default"] and var["polarisation"] == "VV"
+                    and abs(var["water_threshold_db"] + 16) <= 1
+                    and abs(var["backscatter_drop_db"] + 3) <= 1):
+                near.append(v)
+    lines += [
+        f"\\newcommand{{\\SensNearChangedMax}}{{{100 * max(v['assets_changed_share'] for v in near):.1f}}}",
+        f"\\newcommand{{\\SensNearRhoMin}}{{{min(v['rank_correlation_with_reference']['mean'] for v in near):.2f}}}",
+    ]
+
+    # Regions whose ranking moves most (lowest VV rank correlation), and
+    # whether they are also the regions with the rarest floods.
+    def min_rho(r):
+        return min(v["rank_correlation_with_reference"]["mean"] for v in r["sens"].values()
+                   if not v["default"] and v["variant"]["polarisation"] == "VV")
+
+    low = sorted(rows, key=min_rho)[:3]
+    rarest = sorted(rows, key=lambda r: r["share"])[:3]
+    top = max(rows, key=lambda r: r["share"])
+    lines += [
+        f"\\newcommand{{\\SensLowRhoRegions}}{{{_join([r['name'] for r in low])}}}",
+        f"\\newcommand{{\\SensLowRhoShareMin}}{{{100 * min(r['share'] for r in low):.1f}}}",
+        f"\\newcommand{{\\SensLowRhoShareMax}}{{{100 * max(r['share'] for r in low):.1f}}}",
+        f"\\newcommand{{\\SensLowRhoAreRarest}}{{{'yes' if {id(r) for r in low} == {id(r) for r in rarest} else 'NO'}}}",
+        f"\\newcommand{{\\SensTopShareRegion}}{{{top['name']}}}",
+        f"\\newcommand{{\\SensTopShareRhoMin}}{{{min_rho(top):.2f}}}",
+        f"\\newcommand{{\\SensTopShare}}{{{100 * top['share']:.1f}}}",
+    ]
     return lines
 
 
@@ -317,6 +361,15 @@ def tuning_macros(rows: list[dict]) -> list[str]:
             f"\\newcommand{{\\Tune{S}DistinctMin}}{{{min(r[f'tune_{short}_distinct'] for r in rows)}}}",
             f"\\newcommand{{\\Tune{S}DistinctMax}}{{{max(r[f'tune_{short}_distinct'] for r in rows)}}}",
             f"\\newcommand{{\\Tune{S}CalibGainMax}}{{{max(r[f'tune_{short}_calib_gain'] for r in rows):.3f}}}",
+        ]
+        # The region with the largest gain, and the range over the others.
+        top = max(rows, key=lambda r: r[f"tune_{short}_diff"])
+        rest = [r[f"tune_{short}_diff"] for r in rows if r is not top]
+        lines += [
+            f"\\newcommand{{\\Tune{S}TopRegion}}{{{top['name']}}}",
+            f"\\newcommand{{\\Tune{S}TopSD}}{{{top['sd']:.3f}}}",
+            f"\\newcommand{{\\Tune{S}RestMin}}{{{min(rest):.3f}}}",
+            f"\\newcommand{{\\Tune{S}RestMax}}{{{max(rest):.3f}}}",
         ]
     return lines
 
