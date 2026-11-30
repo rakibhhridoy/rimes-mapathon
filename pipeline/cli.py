@@ -703,6 +703,49 @@ def prediction_spread(ctx, splits):
                f"for {s['share_flag_consistent']:.1%}")
 
 
+@cli.command("s1-sensitivity")
+@click.option("--map", "do_map", is_flag=True,
+              help="Map the threshold and polarisation variants in Earth Engine first.")
+@click.option("--seeds", default=None,
+              help="Comma-separated block-split seeds (default: twenty seeds).")
+@click.pass_context
+def s1_sensitivity(ctx, do_map, seeds):
+    """Labels and held-out skill under other Sentinel-1 change-detection thresholds."""
+    from pipeline.benchmark import SEEDS
+    from pipeline.s1_sensitivity import map_variants, run_s1_sensitivity
+
+    cfg = ctx.obj["config"]
+    if do_map:
+        map_variants(cfg, _dir(cfg, "output") / "s1_sensitivity")
+    chosen = tuple(int(s) for s in seeds.split(",")) if seeds else SEEDS
+    r = run_s1_sensitivity(cfg, _dir(cfg, "processed"), _dir(cfg, "raw"), _dir(cfg, "output"),
+                           _infra_path(cfg), seeds=chosen)
+    for name, v in r["variants"].items():
+        auc = v.get("auc_own_labels", {}).get("mean", float("nan"))
+        rho = v.get("rank_correlation_with_reference", {}).get("mean", float("nan"))
+        click.echo(f"{name:>18}: assets changed {v['assets_changed_share']:6.1%}, "
+                   f"cell CSI {v['cells_csi_vs_published']:.3f}, AUC {auc:.3f}, rho {rho:.3f}")
+
+
+@cli.command("tuning-check")
+@click.option("--seeds", default=None,
+              help="Comma-separated block-split seeds (default: twenty seeds).")
+@click.pass_context
+def tuning_check(ctx, seeds):
+    """Fixed against tuned hyperparameters, tuned on calibration blocks only."""
+    from pipeline.benchmark import SEEDS
+    from pipeline.tuning import run_tuning_check
+
+    cfg = ctx.obj["config"]
+    chosen = tuple(int(s) for s in seeds.split(",")) if seeds else SEEDS
+    r = run_tuning_check(cfg, _dir(cfg, "processed"), _dir(cfg, "output"), _infra_path(cfg),
+                         seeds=chosen)
+    for kind, m in r["models"].items():
+        click.echo(f"{kind}: fixed {m['test_auc_fixed_mean']:.3f}, tuned "
+                   f"{m['test_auc_tuned_mean']:.3f} ({m['test_auc_difference_mean']:+.3f}, "
+                   f"tuned ahead {m['seeds_tuned_ahead']}/{m['n_seeds']}, p = {m['p_value']})")
+
+
 @cli.command("refresh-pvalues")
 @click.pass_context
 def refresh_pvalues(ctx):

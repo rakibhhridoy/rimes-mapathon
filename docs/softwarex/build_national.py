@@ -33,6 +33,7 @@ UNIONS = ROOT / "data" / "shared" / "geoboundaries" / "BGD_ADM4.geojson"
 DISTRICTS = ROOT / "data" / "shared" / "geoboundaries" / "BGD_ADM2.geojson"
 FIGURE = ROOT / "docs" / "figures" / "fig_national.pdf"
 SPREAD_FIGURE = ROOT / "docs" / "figures" / "fig_spread.pdf"
+SENS_FIGURE = ROOT / "docs" / "figures" / "fig_s1_sensitivity.pdf"
 
 # Okabe-Ito colours, which stay distinct for colour-blind readers, one per
 # flood region; the landslide region is grey and hatched.
@@ -128,6 +129,19 @@ def threshold_fields(out: Path) -> dict:
             fields["xy_gain"] = c["variants"]["+xy_coordinates"]["auc_difference_mean"]
             for name in ("ndvi_dry", "clay", "rain_annual"):
                 fields[f"{name}_gain"] = c["variants"][f"+{name}"]["auc_difference_mean"]
+    path = out / "tuning_check.json"
+    if path.exists():
+        t = _json(path)["models"]
+        for kind, short in (("gradient_boosting", "gb"), ("random_forest", "rf")):
+            m = t[kind]
+            fields |= {f"tune_{short}_diff": m["test_auc_difference_mean"],
+                       f"tune_{short}_p": m["p_value"],
+                       f"tune_{short}_ahead": m["seeds_tuned_ahead"],
+                       f"tune_{short}_distinct": m["distinct_settings_chosen"],
+                       f"tune_{short}_calib_gain": m["calib_auc_gain_mean"]}
+    path = out / "s1_sensitivity.json"
+    if path.exists():
+        fields["sens"] = _json(path)["variants"]
     return fields
 
 
@@ -197,6 +211,114 @@ def make_spread_figure(rows: list[dict]) -> None:
     fig.savefig(SPREAD_FIGURE, bbox_inches="tight", pad_inches=0.02, dpi=400)
     plt.close(fig)
     print(f"{SPREAD_FIGURE}")
+
+
+def make_sensitivity_figure(rows: list[dict]) -> None:
+    """Labels and held-out ranking under each Sentinel-1 change-detection setting:
+    (a) share of assets whose label changes, (b) rank correlation of the held-out
+    scores with those of the model trained on the published labels."""
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    plt.rcParams.update({"text.usetex": True, "font.family": "serif", "font.size": 8,
+                         "axes.linewidth": 0.6, "xtick.major.width": 0.6,
+                         "ytick.major.width": 0.6})
+    variants = rows[0]["sens"]
+    names = [n for n, v in variants.items() if not v["default"]]
+    names = ([n for n in names if variants[n]["variant"]["polarisation"] == "VV"]
+             + [n for n in names if variants[n]["variant"]["polarisation"] == "VH"])
+    n_vv = sum(variants[n]["variant"]["polarisation"] == "VV" for n in names)
+
+    def label(n):
+        v = variants[n]["variant"]
+        return (f"{v['polarisation']} ${v['water_threshold_db']:g}$ / "
+                f"${abs(v['backscatter_drop_db']):g}$")
+
+    fig, axes = plt.subplots(2, 1, figsize=(390 / 72, 4.4), sharex=True)
+    panels = (("assets_changed_share", 100, r"assets relabelled (\%)",
+               r"\textbf{a}\enspace Labels against the published labels"),
+              ("rank_correlation_with_reference", 1, r"rank correlation",
+               r"\textbf{b}\enspace Held-out ranking against the published model"))
+    xs = list(range(len(names)))
+    for ax, (key, scale, ylab, title) in zip(axes, panels):
+        for i, r in enumerate(rows):
+            vals = [scale * (r["sens"][n][key]["mean"] if isinstance(r["sens"][n][key], dict)
+                             else r["sens"][n][key]) for n in names]
+            ax.plot([x + (i - (len(rows) - 1) / 2) * 0.07 for x in xs], vals, "o", ms=3.2,
+                    color=REGION_COLOURS[i], mec="black", mew=0.3,
+                    label=rf"{i + 1}\enspace {r['name']}")
+        ax.axvline(n_vv - 0.5, color="#bdbdbd", lw=0.6)
+        ax.set_ylabel(ylab)
+        ax.grid(axis="y", color="#e5e5e5", lw=0.5)
+        ax.set_axisbelow(True)
+        ax.spines[["top", "right"]].set_visible(False)
+        ax.set_title(title, loc="left", fontsize=8.5)
+    axes[1].set_xticks(xs, [label(n) for n in names], rotation=55, ha="right", fontsize=6.5)
+    axes[1].set_xlabel("polarisation, water threshold (dB) / drop below the dry season (dB)")
+    axes[0].legend(loc="upper left", bbox_to_anchor=(1.0, 1.02), fontsize=6.5, frameon=False)
+    fig.savefig(SENS_FIGURE, bbox_inches="tight", pad_inches=0.02)
+    plt.close(fig)
+    print(f"{SENS_FIGURE}")
+
+
+def sensitivity_macros(rows: list[dict]) -> list[str]:
+    """Ranges over regions and settings, VV grid and VH apart, default excluded."""
+    def collect(pol, key, sub=None):
+        out = []
+        for r in rows:
+            for v in r["sens"].values():
+                if v["default"] or v["variant"]["polarisation"] != pol or key not in v:
+                    continue
+                out.append(v[key][sub] if sub else v[key])
+        return out
+
+    lines = [f"\\newcommand{{\\SensSettings}}{{{len(rows[0]['sens']) - 1}}}"]
+    for pol in ("VV", "VH"):
+        changed = collect(pol, "assets_changed_share")
+        csi = collect(pol, "cells_csi_vs_published")
+        rho = sorted(collect(pol, "rank_correlation_with_reference", "mean"))
+        delta = collect(pol, "auc_published_labels_minus_reference", "mean")
+        own = collect(pol, "auc_own_labels", "mean")
+        lines += [
+            f"\\newcommand{{\\Sens{pol}ChangedMin}}{{{100 * min(changed):.1f}}}",
+            f"\\newcommand{{\\Sens{pol}ChangedMax}}{{{100 * max(changed):.1f}}}",
+            f"\\newcommand{{\\Sens{pol}CSIMin}}{{{min(csi):.2f}}}",
+            f"\\newcommand{{\\Sens{pol}RhoMin}}{{{rho[0]:.2f}}}",
+            f"\\newcommand{{\\Sens{pol}RhoMedian}}{{{rho[len(rho) // 2]:.2f}}}",
+            f"\\newcommand{{\\Sens{pol}DeltaAUCMin}}{{{min(delta):.3f}}}",
+            f"\\newcommand{{\\Sens{pol}DeltaAUCMax}}{{{max(delta):.3f}}}",
+            f"\\newcommand{{\\Sens{pol}OwnAUCMin}}{{{min(own):.3f}}}",
+            f"\\newcommand{{\\Sens{pol}OwnAUCMax}}{{{max(own):.3f}}}",
+        ]
+    return lines
+
+
+def tuning_macros(rows: list[dict]) -> list[str]:
+    """Tuned minus fixed held-out AUC over the regions, per model."""
+    import math
+
+    from pipeline.tuning import GRIDS
+
+    size = {k: math.prod(len(v) for v in g.values()) for k, g in GRIDS.items()}
+    words = {9: "nine", 18: "eighteen"}
+    lines = [f"\\newcommand{{\\TuneGridGB}}{{{size['gradient_boosting']}}}",
+             f"\\newcommand{{\\TuneGridRF}}{{{words.get(size['random_forest'], size['random_forest'])}}}"]
+    for short in ("gb", "rf"):
+        d = [r[f"tune_{short}_diff"] for r in rows]
+        S = short.upper()
+        lines += [
+            f"\\newcommand{{\\Tune{S}DiffMin}}{{{min(d):.3f}}}",
+            f"\\newcommand{{\\Tune{S}DiffMax}}{{{max(d):.3f}}}",
+            f"\\newcommand{{\\Tune{S}Significant}}{{{sum(r[f'tune_{short}_p'] < 0.05 for r in rows)}}}",
+            f"\\newcommand{{\\Tune{S}PMin}}{{{min(r[f'tune_{short}_p'] for r in rows):.2f}}}",
+            f"\\newcommand{{\\Tune{S}Better}}{{{sum(x > 0 for x in d)}}}",
+            f"\\newcommand{{\\Tune{S}DistinctMin}}{{{min(r[f'tune_{short}_distinct'] for r in rows)}}}",
+            f"\\newcommand{{\\Tune{S}DistinctMax}}{{{max(r[f'tune_{short}_distinct'] for r in rows)}}}",
+            f"\\newcommand{{\\Tune{S}CalibGainMax}}{{{max(r[f'tune_{short}_calib_gain'] for r in rows):.3f}}}",
+        ]
+    return lines
 
 
 def write_table(rows: list[dict]) -> None:
@@ -414,6 +536,11 @@ def main() -> None:
                 f"\\newcommand{{\\NatSpreadFixedAlwaysMax}}{{{pct('spread_fixed_share_always_given_ever', max)}}}",
             ]
         make_spread_figure(rows)
+    if all("tune_gb_diff" in r for r in rows):
+        lines += tuning_macros(rows)
+    if all("sens" in r for r in rows):
+        lines += sensitivity_macros(rows)
+        make_sensitivity_figure(rows)
     OUT.write_text("\n".join(lines) + "\n")
     write_chain_counts(partition, total)
     make_figure(partition, config["landslide"]["cht"]["districts"], rows)
