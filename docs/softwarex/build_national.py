@@ -133,6 +133,10 @@ def location_inset(fig, rect, countries, bangladesh):
     ax.set_aspect(1 / 0.94)
     ax.set_facecolor("#f7fbff")
     ax.set_xticks([]); ax.set_yticks([])
+    ax.text(78.5, 21.5, "India", ha="center", va="center", fontsize=7, color="#555555", style="italic")
+    ax.annotate("Bangladesh", xy=(90.2, 22.9), xytext=(88.0, 15.5), ha="center", va="center",
+                fontsize=7, color="#c0392b", fontweight="bold",
+                arrowprops=dict(arrowstyle="-", color="#c0392b", lw=0.5, shrinkA=1, shrinkB=1))
     for side in ax.spines.values():
         side.set_linewidth(0.5)
     return ax
@@ -528,7 +532,7 @@ def make_figure(partition: dict, landslide: list[str], rows: list[dict]) -> None
     key.append(Patch(facecolor="#d9d9d9", edgecolor="#8c8c8c", hatch="////",
                      label="Hill Tracts (landslide)"))
     key.append(Patch(facecolor="#ececec", edgecolor="#b0b0b0", label="neighbouring countries"))
-    fig.legend(handles=key, loc="upper left", bbox_to_anchor=(0.595, 0.665), frameon=False,
+    key_legend = fig.legend(handles=key, loc="upper left", bbox_to_anchor=(0.595, 0.665), frameon=False,
                fontsize=6.5, handlelength=1.4, labelspacing=0.45)
     fig.text(0.005, 0.955, r"\textbf{a}\enspace National partition", fontsize=8.5, va="bottom")
 
@@ -566,6 +570,27 @@ def make_figure(partition: dict, landslide: list[str], rows: list[dict]) -> None
     ax_gain.set_title(r"\textbf{c}\enspace Radar labels", loc="left", fontsize=8.5)
     for ax in (ax_auc, ax_gain):
         ax.spines[["top", "right"]].set_visible(False)
+
+    # Centre panels b and c, with their tick labels, under the top row (map, inset and
+    # key), which sets the cropped width, and centre the legend under the pair.
+    fig.canvas.draw()
+    renderer = fig.canvas.get_renderer()
+    to_fig = fig.transFigure.inverted()
+    def span(artists):
+        boxes = [a.get_tightbbox(renderer).transformed(to_fig) for a in artists]
+        return min(b.x0 for b in boxes), max(b.x1 for b in boxes)
+    top = span([ax_map, inset, key_legend])
+    auc_legend = ax_auc.get_legend()
+    auc_legend.set_visible(False)
+    bottom = span([ax_auc, ax_gain])
+    auc_legend.set_visible(True)
+    dx = (top[0] + top[1]) / 2 - (bottom[0] + bottom[1]) / 2
+    for ax in (ax_auc, ax_gain):
+        box = ax.get_position()
+        ax.set_position([box.x0 + dx, box.y0, box.width, box.height])
+    pos = ax_auc.get_position()
+    centre = (top[0] + top[1]) / 2
+    auc_legend.set_bbox_to_anchor(((centre - pos.x0) / pos.width, -0.2), transform=ax_auc.transAxes)
 
     fig.savefig(FIGURE, bbox_inches="tight", pad_inches=0.02)
     plt.close(fig)
