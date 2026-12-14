@@ -406,10 +406,9 @@
 \bibinfo{author}{M.~R. Hasan}, \bibinfo{author}{S.~Zubyer},
   \bibinfo{author}{M.~A.~K. Rupa}, \bibinfo{author}{A.~S.~M. Mohiuddin},
   \bibinfo{title}{Three storms test a decade of multi-hazard warning in
-  south-eastern {B}angladesh}, \bibinfo{howpublished}{Research Square
-  preprint}, \bibinfo{year}{2026}.
-  \DOIprefix\doi{10.21203/rs.3.rs-11565072/v1}, \bibinfo{note}{preprint,
-  version 1}.
+  south-eastern {B}angladesh}, \bibinfo{howpublished}{Research Square preprint,
+  version 1}, \bibinfo{year}{2026}.
+  \DOIprefix\doi{10.21203/rs.3.rs-11565072/v1}.
 %Type = Article
 \bibitem[{Nadeau and Bengio(2003)}]{nadeau2003}
 \bibinfo{author}{C.~Nadeau}, \bibinfo{author}{Y.~Bengio},
