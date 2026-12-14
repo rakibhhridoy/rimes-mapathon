@@ -7,45 +7,45 @@ Database file #2: softwarex.bib
 Warning--entry type for "hasan2026software" isn't style-file defined
 --line 12 of file softwarex.bib
 Reallocated singl_function (elt_size=4) to 100 items from 50.
-You've used 39 entries,
+You've used 41 entries,
             2918 wiz_defined-function locations,
-            881 strings with 15903 characters,
-and the built_in function-call counts, 32868 in all, are:
-= -- 2233
-> -- 2022
+            893 strings with 16471 characters,
+and the built_in function-call counts, 34600 in all, are:
+= -- 2347
+> -- 2132
 < -- 15
-+ -- 764
-- -- 717
-* -- 4328
-:= -- 4794
-add.period$ -- 78
-call.type$ -- 39
-change.case$ -- 435
-chr.to.int$ -- 39
-cite$ -- 39
-duplicate$ -- 2123
-empty$ -- 1948
-format.name$ -- 832
-if$ -- 5867
-int.to.chr$ -- 1
++ -- 806
+- -- 756
+* -- 4568
+:= -- 5047
+add.period$ -- 82
+call.type$ -- 41
+change.case$ -- 458
+chr.to.int$ -- 40
+cite$ -- 41
+duplicate$ -- 2235
+empty$ -- 2049
+format.name$ -- 877
+if$ -- 6174
+int.to.chr$ -- 2
 int.to.str$ -- 1
-missing$ -- 495
-newline$ -- 196
-num.names$ -- 156
-pop$ -- 725
+missing$ -- 522
+newline$ -- 206
+num.names$ -- 164
+pop$ -- 762
 preamble$ -- 1
-purify$ -- 434
+purify$ -- 457
 quote$ -- 0
-skip$ -- 439
+skip$ -- 456
 stack$ -- 0
-substring$ -- 1175
-swap$ -- 1904
+substring$ -- 1229
+swap$ -- 2010
 text.length$ -- 2
 text.prefix$ -- 0
 top$ -- 0
-type$ -- 351
+type$ -- 369
 warning$ -- 0
-while$ -- 169
+while$ -- 177
 width$ -- 0
-write$ -- 546
+write$ -- 574
 (There was 1 warning)

@@ -5,7 +5,7 @@
    comes from counts_national.json, which build_national.py writes.
    drawChainSX(svg, d3, n): svg is a D3 selection of an <svg>, n the counts. */
 function drawChainSX(svg, d3, n) {
-  const W = 960, H = 1330;
+  const W = 960, H = 1450;
   svg.attr("viewBox", `0 0 ${W} ${H}`).attr("width", W).attr("height", H)
     .attr("font-family", "Helvetica, Arial, sans-serif");
 
@@ -75,17 +75,17 @@ function drawChainSX(svg, d3, n) {
   const xL = L, xR = L + colW + colGap;
 
   // ===================== INPUT DATA =====================
-  const dTop = 12, dH = 52, dGap = 6;
+  const dTop = 12, dH = 70, dGap = 6;
   const bold = s => [s, { weight: "700" }];
   const dataL = [
-    [bold("Sentinel-1 synthetic aperture radar"), `C-band GRD, IW mode · ${n.events} flood events`],
-    [bold("JRC Global Surface Water"), `water occurrence 1984–2021 · ${n.jrc_m} m`],
-    [bold("Shuttle Radar Topography Mission"), `SRTM digital elevation model · ${n.srtm_m} m`],
+    [bold("Sentinel-1 synthetic aperture radar"), "C-band, ground-range detected,", `interferometric wide swath · ${n.events} flood events`],
+    [bold("Global Surface Water"), "Joint Research Centre (JRC)", `water occurrence 1984–2021 · ${n.jrc_m} m`],
+    [bold("Shuttle Radar Topography Mission"), "(SRTM) digital elevation model", `${n.srtm_m} m`],
   ];
   const dataR = [
-    [bold("OpenStreetMap"), `${fmt(n.assets)} assets · roads · facilities · channels`],
-    [bold("WorldPop population density"), `${n.worldpop_m} m grid`],
-    [bold("geoBoundaries administrative units"), `districts to ${fmt(n.unions)} unions`],
+    [bold("OpenStreetMap (OSM)"), `${fmt(n.assets)} assets`, "roads · facilities · channels"],
+    [bold("WorldPop"), "population density", `${n.worldpop_m} m grid`],
+    [bold("geoBoundaries"), "administrative units", `districts to ${fmt(n.unions)} unions`],
   ];
   dataL.forEach((d, i) => box(xL, dTop + i * (dH + dGap), colW, dH, C.src, d,
     { stroke: C.srcStroke, size: 17 }));
@@ -108,17 +108,17 @@ function drawChainSX(svg, d3, n) {
   rrect(xL, pTop, colW, pBot - pTop, C.panel, { r: 12, stroke: C.panelStroke });
   panelTitle(xL, pTop, "Sentinel-1 flood mapping (Google Earth Engine)");
   const s1Steps = [
-    "VV: flood-window minimum, dry-season median",
+    ["vertical-vertical (VV) polarisation: flood-", "window minimum, dry-season median"],
     "speckle filter: 50 m focal mean",
-    ["change detection: below −16 dB during the flood", "and at least 3 dB below the dry season"],
-    ["remove permanent water (GSW ≥ 50 %),", "slopes > 5° and patches < 8 pixels"],
+    ["change detection: below −16 decibels (dB) during", "the flood and at least 3 dB below the dry season"],
+    ["remove permanent water (JRC occurrence ≥ 50 %),", "slopes > 5° and patches < 8 pixels"],
     "event flood masks → flood frequency, 100 m",
   ];
   rrect(xR, pTop, colW, pBot - pTop, C.panel, { r: 12, stroke: C.panelStroke });
   panelTitle(xR, pTop, "Preprocessing");
   const preSteps = [
-    "clip to the region's districts · reproject to UTM 46N",
-    "SRTM → slope, TWI, HAND, flow accumulation",
+    ["clip to the region's districts; reproject to", "Universal Transverse Mercator (UTM) zone 46N"],
+    ["SRTM → slope, topographic wetness index (TWI),", "height above nearest drainage (HAND), flow"],
     ["OSM → distance to hospital, school,", "flood shelter, road and irrigation channel"],
     "WorldPop → population density",
     "sample every layer at each asset",
@@ -141,19 +141,19 @@ function drawChainSX(svg, d3, n) {
   const chipY = fTop + 14, chipH = 34;
   const groups = [
     { toks: ["y"], w: 34, fill: C.label, tcol: "#fff", cap: "Label" },
-    { toks: ["elev", "slope", "TWI", "HAND", "flow"], w: 54, fill: C.terrain, cap: "Topographic" },
+    { toks: ["elevation", "slope", "TWI", "HAND", "flow"], w: 70, fill: C.terrain, cap: "Topographic" },
     { toks: ["pop"], w: 50, fill: C.demo, cap: "Demographic" },
-    { toks: ["hospital", "school", "shelter", "road", "channel"], w: 72, fill: C.access, cap: "Accessibility" },
+    { toks: ["hospital", "school", "shelter", "road", "channel"], w: 64, fill: C.access, cap: "Accessibility" },
     { toks: ["type"], w: 52, fill: C.type, cap: "Asset" },
   ];
-  const gIn = 4, gSep = 22;
+  const gIn = 4, gSep = 14;
   const gw = g => g.toks.length * g.w + (g.toks.length - 1) * gIn;
   let x = midX - (groups.reduce((a, g) => a + gw(g), 0) + (groups.length - 1) * gSep) / 2;
   groups.forEach(g => {
     const start = x;
     g.toks.forEach(t => {
       rrect(x, chipY, g.w, chipH, g.fill, { r: 6 });
-      text(x + g.w / 2, chipY + chipH / 2, t, { size: 16, weight: "600", fill: g.tcol ?? C.text });
+      text(x + g.w / 2, chipY + chipH / 2, t, { size: 15, weight: "600", fill: g.tcol ?? C.text });
       x += g.w + gIn;
     });
     text((start + x - gIn) / 2, chipY + chipH + 17, g.cap, { size: 16, weight: "700", fill: C.muted });
@@ -166,7 +166,7 @@ function drawChainSX(svg, d3, n) {
 
   // ===================== MODEL + ACCURACY =====================
   const bkY = fTop + fH + 24, bkH = 34;
-  const mTop = bkY + bkH + 22, mBot = mTop + 280;
+  const mTop = bkY + bkH + 22, mBot = mTop + 340;
   stage(bkY, mBot, "Training and assessment");
   down(midX, fTop + fH, bkY);
   const tw = (R - L) * n.train_pct / 100, rw = (R - L - tw) / 2;
@@ -201,10 +201,11 @@ function drawChainSX(svg, d3, n) {
 
   rrect(aL, mTop, aW, mBot - mTop, C.acc, { r: 12, stroke: C.arrow, dash: true });
   panelTitle(aL, mTop, "Accuracy assessment");
-  text(aL + aW / 2, mTop + 156,
+  text(aL + aW / 2, mTop + 186,
     [["on held-out test blocks", { weight: "700" }],
-     "AUC, AP lift, precision,", "recall, F1, Brier score",
-     ["repeated over 20 block", { weight: "700" }], ["assignments; mean ± SD,", { weight: "700" }],
+     "area under the receiver operating", "characteristic curve (AUC), lift in",
+     "average precision (AP), precision,", "recall, F1 score, Brier score",
+     ["repeated over 20 block", { weight: "700" }], ["assignments; mean and standard", { weight: "700" }], ["deviation (SD),", { weight: "700" }],
      ["corrected resampled t-test", { weight: "700" }],
      "baselines: wetness index alone;", "terrain-threshold labels;",
      "earlier floods → latest year"],

@@ -80,6 +80,74 @@ def write_chain_counts(partition: dict, assets: int) -> None:
     (CHAIN / "counts_national.json").write_text(json.dumps(counts, indent=2) + "\n")
 
 
+COUNTRIES = ROOT / "data" / "shared" / "naturalearth" / "ne_10m_admin_0_countries.geojson"
+MAP_EXTENT = (88.0, 92.75, 20.55, 26.7)     # lon, lat limits of the national maps
+
+
+def map_furniture(ax, plt, neighbours, scale_at=(90.95, 20.95), arrow_at=(92.35, 25.95),
+                  ticks=True):
+    """Neighbouring countries, a lon/lat graticule, a north arrow and a scale bar,
+    for a map drawn in geographic coordinates."""
+    import numpy as np
+
+    lon0, lon1, lat0, lat1 = MAP_EXTENT
+    neighbours.plot(ax=ax, facecolor="#ececec", edgecolor="#b0b0b0", linewidth=0.3, zorder=0)
+    ax.set_facecolor("#f7fbff")                       # sea and anything outside land
+    ax.set_xlim(lon0, lon1)
+    ax.set_ylim(lat0, lat1)
+    ax.set_aspect(1 / np.cos(np.radians((lat0 + lat1) / 2)))
+    if ticks:
+        ax.set_xticks([89, 90, 91, 92], [rf"{v}\textdegree E" for v in (89, 90, 91, 92)])
+        ax.set_yticks([21, 22, 23, 24, 25, 26], [rf"{v}\textdegree N" for v in range(21, 27)])
+        ax.tick_params(labelsize=6, length=2, pad=1.5)
+        ax.grid(color="#9e9e9e", lw=0.25, ls=(0, (2, 2)), zorder=0.5)
+    else:
+        ax.set_xticks([]); ax.set_yticks([])
+    for side in ax.spines.values():
+        side.set_linewidth(0.5)
+    # north arrow: a filled half and an open half, with N above
+    x, y = arrow_at
+    ax.annotate("", xy=(x, y + 0.45), xytext=(x, y), zorder=5,
+                arrowprops=dict(arrowstyle="-|>,head_width=0.25,head_length=0.5",
+                                color="black", lw=0.8))
+    ax.text(x, y + 0.5, r"\textbf{N}", ha="center", va="bottom", fontsize=7, zorder=5)
+    # scale bar of 100 km, two 50 km segments, at the bar's own latitude
+    x0, y0 = scale_at
+    deg = 50 / (111.32 * np.cos(np.radians(y0)))
+    for i, fc in enumerate(("black", "white")):
+        ax.add_patch(plt.Rectangle((x0 + i * deg, y0), deg, 0.07, facecolor=fc,
+                                   edgecolor="black", lw=0.4, zorder=5))
+    for i, label in ((0, "0"), (2, r"100\,km")):
+        ax.text(x0 + i * deg, y0 + 0.11, label, ha="center", va="bottom", fontsize=5.5, zorder=5)
+
+
+def location_inset(fig, rect, countries, bangladesh):
+    """Bangladesh, in red, within South Asia."""
+    ax = fig.add_axes(rect)
+    countries.plot(ax=ax, facecolor="#e0e0e0", edgecolor="#9e9e9e", linewidth=0.2)
+    bangladesh.plot(ax=ax, facecolor="#c0392b", edgecolor="#c0392b", linewidth=0.3)
+    ax.set_xlim(66, 100); ax.set_ylim(5, 37)
+    ax.set_aspect(1 / 0.94)
+    ax.set_facecolor("#f7fbff")
+    ax.set_xticks([]); ax.set_yticks([])
+    for side in ax.spines.values():
+        side.set_linewidth(0.5)
+    return ax
+
+
+def _countries():
+    import geopandas as gpd
+    from shapely.geometry import box
+
+    world = gpd.read_file(COUNTRIES)[["ADM0_A3", "geometry"]]
+    asia = gpd.clip(world, box(60, 0, 105, 40))
+    asia["geometry"] = asia.geometry.simplify(0.05)
+    near = gpd.clip(world, box(85, 18, 95, 29))
+    near = near[near["ADM0_A3"] != "BGD"]
+    near["geometry"] = near.geometry.simplify(0.005)
+    return asia, near, asia[asia["ADM0_A3"] == "BGD"]
+
+
 def _json(path: Path) -> dict:
     with open(path) as handle:
         return json.load(handle)
@@ -171,11 +239,12 @@ def make_spread_figure(rows: list[dict]) -> None:
     districts = gpd.read_file(DISTRICTS)
     # about 200 m, invisible at print size; the full outlines make an 8 MB file
     districts["geometry"] = districts.geometry.simplify(0.002)
-    fig = plt.figure(figsize=(390 / 72, 3.5))
-    ax_map = fig.add_axes([0.0, 0.04, 0.33, 0.86])
-    ax_bar = fig.add_axes([0.62, 0.2, 0.36, 0.7])
+    fig = plt.figure(figsize=(390 / 72, 3.9))
+    ax_map = fig.add_axes([0.075, 0.16, 0.36, 0.76])
+    ax_bar = fig.add_axes([0.66, 0.25, 0.33, 0.67])
 
-    districts.plot(ax=ax_map, facecolor="#f2f2f2", edgecolor="#bdbdbd", linewidth=0.2)
+    map_furniture(ax_map, plt, _countries()[1])
+    districts.plot(ax=ax_map, facecolor="#f2f2f2", edgecolor="#bdbdbd", linewidth=0.2, zorder=1)
     lon, lat, sd = [], [], []
     for r in rows:
         d = np.load(region_paths(r["key"])["output"] / "prediction_spread.npz")
@@ -184,14 +253,12 @@ def make_spread_figure(rows: list[dict]) -> None:
     lon, lat, sd = map(np.concatenate, (lon, lat, sd))
     order = np.argsort(sd)              # widest spreads drawn last, on top
     points = ax_map.scatter(lon[order], lat[order], c=sd[order], s=0.15, cmap="magma_r",
-                            vmin=0, vmax=0.3, linewidths=0, rasterized=True)
-    ax_map.set_axis_off()
-    ax_map.set_aspect("equal")
-    bar = fig.colorbar(points, ax=ax_map, orientation="horizontal", fraction=0.04, pad=0.0,
-                       shrink=0.8, extend="max")
+                            vmin=0, vmax=0.3, linewidths=0, rasterized=True, zorder=2)
+    bar = fig.colorbar(points, cax=fig.add_axes([0.11, 0.065, 0.29, 0.022]),
+                       orientation="horizontal", extend="max")
     bar.set_label("s.d. of held-out probability", fontsize=7)
     bar.ax.tick_params(labelsize=6.5)
-    fig.text(0.005, 0.9 + 6 / (3.5 * 72), r"\textbf{a}\enspace Spread of each asset's score",
+    fig.text(0.005, 0.925, r"\textbf{a}\enspace Spread of each asset's score",
              fontsize=8.5, va="bottom")
 
     y = list(range(len(rows)))[::-1]
@@ -418,42 +485,49 @@ def make_figure(partition: dict, landslide: list[str], rows: list[dict]) -> None
     plt.rcParams.update({"text.usetex": True, "font.family": "serif", "font.size": 8,
                          "axes.linewidth": 0.6, "xtick.major.width": 0.6,
                          "ytick.major.width": 0.6})
-    districts = gpd.read_file(DISTRICTS).to_crs("EPSG:32646")
+    districts = gpd.read_file(DISTRICTS)
+    districts["geometry"] = districts.geometry.simplify(0.002)
     region_of = {d: r for r, spec in partition.items() for d in spec["districts"]}
     region_of.update({d: "cht" for d in landslide})
     districts["region"] = districts["shapeName"].map(region_of)
     regions = districts.dissolve(by="region").reset_index()
+    asia, near, bangladesh = _countries()
 
     order = list(partition)
     colour = dict(zip(order, REGION_COLOURS))
     # Drawn at the article's text width (390 pt), so it prints unscaled and its
-    # labels keep their size; panels are placed by hand because the region
-    # names need the gap between map and chart.
-    fig = plt.figure(figsize=(390 / 72, 3.7))
-    ax_map = fig.add_axes([0.0, 0.05, 0.25, 0.84])
-    ax_auc = fig.add_axes([0.555, 0.21, 0.255, 0.69])
-    ax_gain = fig.add_axes([0.845, 0.21, 0.135, 0.69], sharey=ax_auc)
+    # labels keep their size. The map, in longitude and latitude with its
+    # graticule, north arrow and scale bar, fills the top row beside the
+    # location inset and the key; the charts share the bottom row.
+    height = 6.0
+    fig = plt.figure(figsize=(390 / 72, height))
+    ax_map = fig.add_axes([0.075, 0.47, 0.42, 0.48])
+    ax_auc = fig.add_axes([0.555, 0.10, 0.255, 0.27])
+    ax_gain = fig.add_axes([0.845, 0.10, 0.135, 0.27], sharey=ax_auc)
 
+    map_furniture(ax_map, plt, near)
     for _, unit in regions.iterrows():
         if unit["region"] == "cht":
             gpd.GeoSeries([unit.geometry]).plot(ax=ax_map, facecolor="#d9d9d9", edgecolor="#8c8c8c",
-                                                 hatch="////", linewidth=0.3)
+                                                 hatch="////", linewidth=0.3, zorder=2)
         else:
             gpd.GeoSeries([unit.geometry]).plot(ax=ax_map, facecolor=colour[unit["region"]],
-                                                 edgecolor="white", linewidth=0.5)
-    districts.boundary.plot(ax=ax_map, color="white", linewidth=0.15)
+                                                 edgecolor="white", linewidth=0.5, zorder=2)
+    districts.boundary.plot(ax=ax_map, color="white", linewidth=0.15, zorder=3)
     for i, region in enumerate(order, start=1):
         point = regions.loc[regions["region"] == region].geometry.iloc[0].representative_point()
         ax_map.annotate(rf"\textbf{{{i}}}", (point.x, point.y), ha="center", va="center", fontsize=7.5,
-                        bbox=dict(boxstyle="circle,pad=0.18", fc="white", ec="none", alpha=0.9))
-    ax_map.set_axis_off()
-    ax_map.set_aspect("equal")
-    ax_map.legend(handles=[Patch(facecolor="#d9d9d9", edgecolor="#8c8c8c", hatch="////",
-                                 label="Hill Tracts (landslide)")],
-                  loc="lower left", frameon=False, fontsize=7, handlelength=1.2)
-    # the map keeps its aspect and shrinks, so its title is set level with b and c
-    fig.text(0.005, 0.9 + 6 / (3.7 * 72), r"\textbf{a}\enspace National partition",
-             fontsize=8.5, va="bottom")
+                        zorder=4, bbox=dict(boxstyle="circle,pad=0.18", fc="white", ec="none", alpha=0.9))
+    inset = location_inset(fig, [0.60, 0.70, 0.30, 0.25], asia, bangladesh)
+    inset.set_title("Location in South Asia", fontsize=7, loc="left", pad=2)
+    key = [Patch(facecolor=colour[r], edgecolor="white", label=rf"{i}\enspace {rows[i - 1]['name']}")
+           for i, r in enumerate(order, start=1)]
+    key.append(Patch(facecolor="#d9d9d9", edgecolor="#8c8c8c", hatch="////",
+                     label="Hill Tracts (landslide)"))
+    key.append(Patch(facecolor="#ececec", edgecolor="#b0b0b0", label="neighbouring countries"))
+    fig.legend(handles=key, loc="upper left", bbox_to_anchor=(0.595, 0.665), frameon=False,
+               fontsize=6.5, handlelength=1.4, labelspacing=0.45)
+    fig.text(0.005, 0.955, r"\textbf{a}\enspace National partition", fontsize=8.5, va="bottom")
 
     y = list(range(len(rows)))[::-1]
     labels = [rf"{i}\enspace {r['name']} ({r['assets']:,})" for i, r in enumerate(rows, start=1)]
@@ -473,7 +547,7 @@ def make_figure(partition: dict, landslide: list[str], rows: list[dict]) -> None
                    label=r"held-out blocks, mean $\pm$ s.d."),
         plt.Line2D([], [], marker="D", color="black", mfc="white", ms=4, ls="none",
                    label="against observed floods")],
-        loc="upper center", bbox_to_anchor=(0.5, -0.15), ncol=2, fontsize=6.5, frameon=False)
+        loc="upper center", bbox_to_anchor=(0.5, -0.2), ncol=2, fontsize=6.5, frameon=False)
     ax_auc.set_title(r"\textbf{b}\enspace Skill on unseen ground", loc="left", fontsize=8.5)
 
     for yi, r, region in zip(y, rows, order):
@@ -525,6 +599,16 @@ def main() -> None:
     lines += [f"\\newcommand{{\\NatEventWindows}}{{{event_windows(partition)}}}",
               f"\\newcommand{{\\NatEventFirst}}{{{first}}}",
               f"\\newcommand{{\\NatEventLast}}{{{last}}}"]
+    # missing values, from count_missing.py (one file per region)
+    miss = [(r, _json(region_paths(r["key"])["output"] / "missing_values.json")) for r in rows]
+    if all(m for _, m in miss):
+        empty = [(100 * m["population_empty"] / m["assets"], r["name"]) for r, m in miss]
+        lines += [
+            f"\\newcommand{{\\NatMissTerrain}}{{{sum(m['terrain_any'] + m['label'] for _, m in miss)}}}",
+            f"\\newcommand{{\\NatMissFacilityRegions}}{{{sum(bool(m['absent_facility_types']) for _, m in miss)}}}",
+            f"\\newcommand{{\\NatPopEmptyMin}}{{{min(empty)[0]:.0f}}}",
+            f"\\newcommand{{\\NatPopEmptyMax}}{{{max(empty)[0]:.0f}}}",
+        ]
     if all("f1" in r for r in rows):
         rf_lead = [r["rf_auc"] - r["auc"] for r in rows]
         lines += [

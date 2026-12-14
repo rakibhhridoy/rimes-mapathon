@@ -78,6 +78,7 @@ docs/softwarex/revision/*
 !docs/softwarex/revision/make_upload_marked.py
 # SoftwareX round-2 (minor) revision: reviews and response are confidential, kept local.
 docs/softwarex/MinorRevision/
+docs/softwarex/Revision3/
 docs/softwarex/SOFTX-D-26-01375-reviews.zip
 docs/softwarex/SOFTX-S-26-01946.pdf.download/
 docs/softwarex/LaTeX_Source.zip
