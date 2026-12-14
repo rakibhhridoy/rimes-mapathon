@@ -256,7 +256,7 @@ def make_spread_figure(rows: list[dict]) -> None:
                             vmin=0, vmax=0.3, linewidths=0, rasterized=True, zorder=2)
     bar = fig.colorbar(points, cax=fig.add_axes([0.11, 0.065, 0.29, 0.022]),
                        orientation="horizontal", extend="max")
-    bar.set_label("s.d. of held-out probability", fontsize=7)
+    bar.set_label("standard deviation of held-out probability", fontsize=7)
     bar.ax.tick_params(labelsize=6.5)
     fig.text(0.005, 0.925, r"\textbf{a}\enspace Spread of each asset's score",
              fontsize=8.5, va="bottom")
@@ -544,7 +544,7 @@ def make_figure(partition: dict, landslide: list[str], rows: list[dict]) -> None
     ax_auc.set_axisbelow(True)
     ax_auc.legend(handles=[
         plt.Line2D([], [], marker="o", color="black", mfc="#bbbbbb", ms=4.5, lw=0.7,
-                   label=r"held-out blocks, mean $\pm$ s.d."),
+                   label=r"held-out blocks, mean $\pm$ standard deviation"),
         plt.Line2D([], [], marker="D", color="black", mfc="white", ms=4, ls="none",
                    label="against observed floods")],
         loc="upper center", bbox_to_anchor=(0.5, -0.2), ncol=2, fontsize=6.5, frameon=False)
