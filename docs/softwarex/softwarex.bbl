@@ -1,4 +1,4 @@
-\begin{thebibliography}{41}
+\begin{thebibliography}{42}
 \expandafter\ifx\csname natexlab\endcsname\relax\def\natexlab#1{#1}\fi
 \providecommand{\url}[1]{\texttt{#1}}
 \providecommand{\href}[2]{#2}
@@ -400,6 +400,16 @@
 \newblock \bibinfo{journal}{Methods in Ecology and Evolution}
   \bibinfo{volume}{3} (\bibinfo{year}{2012}) \bibinfo{pages}{327--338}.
   \DOIprefix\doi{10.1111/j.2041-210x.2011.00172.x}.
+%Type = Misc
+\bibitem[{Hasan et~al.(2026)Hasan, Zubyer, Rupa, and
+  Mohiuddin}]{hasan2026storms}
+\bibinfo{author}{M.~R. Hasan}, \bibinfo{author}{S.~Zubyer},
+  \bibinfo{author}{M.~A.~K. Rupa}, \bibinfo{author}{A.~S.~M. Mohiuddin},
+  \bibinfo{title}{Three storms test a decade of multi-hazard warning in
+  south-eastern {B}angladesh}, \bibinfo{howpublished}{Research Square
+  preprint}, \bibinfo{year}{2026}.
+  \DOIprefix\doi{10.21203/rs.3.rs-11565072/v1}, \bibinfo{note}{preprint,
+  version 1}.
 %Type = Article
 \bibitem[{Nadeau and Bengio(2003)}]{nadeau2003}
 \bibinfo{author}{C.~Nadeau}, \bibinfo{author}{Y.~Bengio},
