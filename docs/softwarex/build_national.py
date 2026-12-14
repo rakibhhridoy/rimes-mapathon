@@ -84,7 +84,7 @@ COUNTRIES = ROOT / "data" / "shared" / "naturalearth" / "ne_10m_admin_0_countrie
 MAP_EXTENT = (88.0, 92.75, 20.55, 26.7)     # lon, lat limits of the national maps
 
 
-def map_furniture(ax, plt, neighbours, scale_at=(90.95, 20.95), arrow_at=(92.35, 25.95),
+def map_furniture(ax, plt, neighbours, scale_at=((MAP_EXTENT[0] + MAP_EXTENT[1]) / 2, 20.8), arrow_at=(92.35, 25.95),
                   ticks=True):
     """Neighbouring countries, a lon/lat graticule, a north arrow and a scale bar,
     for a map drawn in geographic coordinates."""
@@ -112,13 +112,16 @@ def map_furniture(ax, plt, neighbours, scale_at=(90.95, 20.95), arrow_at=(92.35,
                                 color="black", lw=0.8))
     ax.text(x, y + 0.5, r"\textbf{N}", ha="center", va="bottom", fontsize=7, zorder=5)
     # scale bar of 100 km, two 50 km segments, at the bar's own latitude
-    x0, y0 = scale_at
+    # centred across the map, in the open sea below the 21 N line, labels under the bar
+    xc, y0 = scale_at
     deg = 50 / (111.32 * np.cos(np.radians(y0)))
+    x0 = xc - deg
     for i, fc in enumerate(("black", "white")):
         ax.add_patch(plt.Rectangle((x0 + i * deg, y0), deg, 0.07, facecolor=fc,
                                    edgecolor="black", lw=0.4, zorder=5))
-    for i, label in ((0, "0"), (2, r"100\,km")):
-        ax.text(x0 + i * deg, y0 + 0.11, label, ha="center", va="bottom", fontsize=5.5, zorder=5)
+    for i, label in ((0, "0"), (1, "50"), (2, "100")):
+        ax.text(x0 + i * deg, y0 - 0.04, label, ha="center", va="top", fontsize=5.5, zorder=5)
+    ax.text(x0 + 2 * deg + 0.06, y0 + 0.035, "km", ha="left", va="center", fontsize=5.5, zorder=5)
 
 
 def location_inset(fig, rect, countries, bangladesh):
