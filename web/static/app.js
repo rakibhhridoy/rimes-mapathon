@@ -1109,7 +1109,12 @@ const DATA_SOURCES = `
     Surface water from the EC Joint Research Centre. Population from WorldPop
     (CC BY 4.0). Boundaries from geoBoundaries (CC BY 4.0). Landslide
     locations from NASA COOLR.</p>
-  <p>Code: <a href="https://github.com/rakibhhridoy/rimes-mapathon" rel="noopener">github.com/rakibhhridoy/rimes-mapathon</a></p>`;
+  <p>Code: <a href="https://github.com/rakibhhridoy/rimes-mapathon" rel="noopener">github.com/rakibhhridoy/rimes-mapathon</a></p>
+  <h3>How to cite</h3>
+  <p>Hasan, M. R., &amp; Zubyer, S. (2027). Fermium Hazard Mapper: flood risk
+    mapping trained on radar-observed floods and tested on held-out areas.
+    <i>SoftwareX</i>, 37, 103370.
+    <a href="https://doi.org/10.1016/j.softx.2026.103370" rel="noopener">doi.org/10.1016/j.softx.2026.103370</a></p>`;
 
 function aboutAllPanel() {
   const byRegion = state.summary.metrics_by_region || {};
