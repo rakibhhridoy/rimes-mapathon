@@ -50,7 +50,7 @@ preferred-citation:
   doi: "10.1016/j.softx.2026.103370"
   url: "https://doi.org/10.1016/j.softx.2026.103370"
 references:
-  - type: dataset
+  - type: data
     title: "Fermium Hazard Mapper: input data and outputs for flood and landslide susceptibility in Bangladesh (version 3)"
     authors:
       - family-names: Hasan
