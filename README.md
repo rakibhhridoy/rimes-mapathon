@@ -498,15 +498,21 @@ python scripts/build_database.py --extract-raster sylhet_dem_srtm_30m dem.tif
 
 - [Technical document](docs/sgmdi_technical_document.pdf): data, models,
   validation, deployment and limitations ([how it is built](docs/README.md))
-- [Software article](docs/softwarex/softwarex.pdf): the system as a whole
+- [Software article](https://doi.org/10.1016/j.softx.2026.103370) (SoftwareX,
+  open access): the system as a whole
 - [National partition](docs/national/README.md): regions, events and results
 - Web API: interactive documentation at `/api/docs` on any running instance
 - [Changelog](CHANGELOG.md)
 
 ## Citing this work
 
-If you use this code or its outputs, please cite the software (MIT licence, see
-`LICENSE`; citation metadata in `CITATION.cff`) and the data archive:
+If you use this code or its outputs, please cite the article, the software
+(MIT licence, see `LICENSE`; citation metadata in `CITATION.cff`) and the data
+archive:
+
+> Hasan, M. R., & Zubyer, S. (2027). Fermium Hazard Mapper: flood risk mapping
+> trained on radar-observed floods and tested on held-out areas. *SoftwareX*,
+> *37*, 103370. https://doi.org/10.1016/j.softx.2026.103370
 
 > Hasan, M. R. (2026). *Fermium Hazard Mapper* (version 3.2.0) [Software].
 > Zenodo. https://doi.org/10.5281/zenodo.24673945

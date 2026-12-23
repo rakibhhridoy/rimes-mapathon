@@ -33,6 +33,22 @@ keywords:
   - spatial cross-validation
   - risk mapping
   - Bangladesh
+preferred-citation:
+  type: article
+  title: "Fermium Hazard Mapper: flood risk mapping trained on radar-observed floods and tested on held-out areas"
+  authors:
+    - family-names: Hasan
+      given-names: Md Rakib
+      orcid: "https://orcid.org/0009-0002-4007-7590"
+    - family-names: Zubyer
+      given-names: Shoumik
+      orcid: "https://orcid.org/0009-0006-4085-1493"
+  journal: "SoftwareX"
+  volume: 37
+  start: 103370
+  year: 2027
+  doi: "10.1016/j.softx.2026.103370"
+  url: "https://doi.org/10.1016/j.softx.2026.103370"
 references:
   - type: dataset
     title: "Fermium Hazard Mapper: input data and outputs for flood and landslide susceptibility in Bangladesh (version 3)"
