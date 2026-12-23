@@ -29,6 +29,11 @@
       "identifier": "https://fermium.systems/hazmapper",
       "relation": "isDocumentedBy",
       "resource_type": "other"
+    },
+    {
+      "identifier": "10.1016/j.softx.2026.103370",
+      "relation": "isDescribedBy",
+      "resource_type": "publication-article"
     }
   ]
 }
